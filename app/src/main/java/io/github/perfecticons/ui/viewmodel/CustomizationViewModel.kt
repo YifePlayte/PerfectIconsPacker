@@ -18,6 +18,7 @@ import io.github.perfecticons.domain.importer.ImportSummary
 import io.github.perfecticons.domain.importer.StaticIconImporter
 import io.github.perfecticons.domain.validation.ValidationResult
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -50,6 +51,9 @@ class CustomizationViewModel(application: Application) : AndroidViewModel(applic
 
     private val _state = MutableStateFlow(CustomizationUiState())
     val state: StateFlow<CustomizationUiState> = _state.asStateFlow()
+
+    /** In-flight installed-app scan; a newer request replaces it. */
+    private var appsJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -104,7 +108,11 @@ class CustomizationViewModel(application: Application) : AndroidViewModel(applic
     }
 
     fun loadApps() {
-        viewModelScope.launch {
+        // The list is also reloaded right after the HyperOS app-list permission
+        // is granted. Cancel the earlier scan so its smaller, permission-denied
+        // result cannot land last and overwrite the full one.
+        appsJob?.cancel()
+        appsJob = viewModelScope.launch {
             val apps = withContext(Dispatchers.IO) { InstalledApps(getApplication()).load() }
             _state.value = _state.value.copy(apps = apps)
         }

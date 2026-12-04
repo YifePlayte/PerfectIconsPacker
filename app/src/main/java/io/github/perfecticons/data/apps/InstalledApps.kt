@@ -121,7 +121,7 @@ class InstalledApps(private val context: Context) {
         return packageNames
             .mapNotNull { packageName ->
                 val launcherInfos = launcherByPackage[packageName].orEmpty()
-                val packageInfo = packageInfoWithActivities(manager, packageName)
+                val packageInfo = packageInfo(manager, packageName, includeIconActivities)
                 val applicationInfo = packageInfo?.applicationInfo
                 // ResolveInfo.loadLabel() prefers the entry's own android:label, so
                 // one leftover activity can rename the whole app: mijia ships
@@ -135,8 +135,6 @@ class InstalledApps(private val context: Context) {
                     ?: launcherInfos.firstOrNull()?.loadLabel(manager)?.toString()
                     ?: packageName
                 val appIconRes = applicationInfo?.icon ?: 0
-                val launcherClassNames = launcherInfos
-                    .mapTo(HashSet()) { it.activityInfo.name }
                 val entries = launcherInfos
                     .map { info ->
                         LaunchEntry(
@@ -158,7 +156,8 @@ class InstalledApps(private val context: Context) {
                     iconActivities(
                         packageInfo = packageInfo,
                         appIconRes = appIconRes,
-                        launcherClassNames = launcherClassNames,
+                        launcherClassNames = launcherInfos
+                            .mapTo(HashSet()) { it.activityInfo.name },
                     )
                 } else {
                     emptyList()
@@ -182,21 +181,22 @@ class InstalledApps(private val context: Context) {
     }
 
     /**
-     * Package info with every declared activity, disabled ones included. Null
-     * when the package is hidden from this app, which also means package
-     * enumeration is not permitted.
+     * Package info for one package. Activities are only requested when the
+     * caller needs them, and disabled components are included so aliases an app
+     * has flipped off are still reported. Null when the package is hidden from
+     * this app, which also means package enumeration is not permitted.
      */
-    private fun packageInfoWithActivities(
+    private fun packageInfo(
         manager: PackageManager,
         packageName: String,
+        withActivities: Boolean,
     ): PackageInfo? = runCatching {
-        manager.getPackageInfo(
-            packageName,
-            PackageManager.PackageInfoFlags.of(
-                (PackageManager.GET_ACTIVITIES or
-                    PackageManager.MATCH_DISABLED_COMPONENTS).toLong(),
-            ),
-        )
+        val flags = if (withActivities) {
+            PackageManager.GET_ACTIVITIES or PackageManager.MATCH_DISABLED_COMPONENTS
+        } else {
+            0
+        }
+        manager.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(flags.toLong()))
     }.getOrNull()
 
     /**
@@ -214,7 +214,11 @@ class InstalledApps(private val context: Context) {
             .orEmpty()
             .filter { it.packageName == packageName && it.icon != 0 }
             .filter { it.name !in launcherClassNames }
-            .sortedBy { it.name }
+            // Components whose icon differs from the application icon are the
+            // ones a theme can visibly change; list them before the rest, the
+            // same way launcher entries are ordered.
+            .sortedWith(compareByDescending<ActivityInfo> { it.icon != appIconRes }
+                .thenBy { it.name })
             .map { info: ActivityInfo ->
                 LaunchEntry(
                     className = info.name,
