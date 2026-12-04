@@ -3,6 +3,12 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- The add flow lists activities of apps that never appear on the home
+         screen. Android 11+ needs this declaration to see the packages at all;
+         HyperOS additionally gates enumeration behind its own app-list
+         permission, requested when the list opens. -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <uses-permission android:name="com.android.permission.GET_INSTALLED_APPS" />
 
     <queries>
         <intent>

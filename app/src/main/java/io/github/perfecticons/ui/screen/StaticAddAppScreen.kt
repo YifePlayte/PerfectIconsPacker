@@ -1,5 +1,9 @@
 package io.github.perfecticons.ui.screen
 
+import android.content.Context
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -45,6 +49,7 @@ import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -119,6 +124,16 @@ fun StaticAddAppScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    // HyperOS gates package enumeration behind its own "read app list"
+    // permission on top of QUERY_ALL_PACKAGES. Ask for it here, where the list
+    // is actually needed, and reload once it is granted.
+    val context = LocalContext.current
+    val requestAppList = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) viewModel.loadApps()
+    }
+
     var query by rememberSaveable { mutableStateOf("") }
     var orderTypeName by rememberSaveable { mutableStateOf(AppOrderType.Label.name) }
     var orderReversed by rememberSaveable { mutableStateOf(false) }
@@ -127,6 +142,9 @@ fun StaticAddAppScreen(
 
     LaunchedEffect(Unit) {
         if (state.apps.isEmpty()) viewModel.loadApps()
+        if (hasMiuiAppListPermission(context) && !isAppListGranted(context)) {
+            requestAppList.launch(MIUI_APP_LIST_PERMISSION)
+        }
     }
 
     val orderType = remember(orderTypeName) {
@@ -571,6 +589,17 @@ private fun SortDropdown(
         }
     }
 }
+
+private const val MIUI_APP_LIST_PERMISSION = "com.android.permission.GET_INSTALLED_APPS"
+
+/** HyperOS declares this permission itself; other platforms do not have it. */
+private fun hasMiuiAppListPermission(context: Context): Boolean =
+    runCatching {
+        context.packageManager.getPermissionInfo(MIUI_APP_LIST_PERMISSION, 0).packageName
+    }.getOrNull() == "com.lbe.security.miui"
+
+private fun isAppListGranted(context: Context): Boolean =
+    context.checkSelfPermission(MIUI_APP_LIST_PERMISSION) == PackageManager.PERMISSION_GRANTED
 
 private val ArrowUpIcon: ImageVector by lazy {
     ImageVector.Builder(

@@ -13,7 +13,7 @@ class PreviewPriorityTest {
         InstalledApp(
             packageName = packageName,
             label = label,
-            entries = entries.map { LaunchEntry(packageName, it, label) },
+            entries = entries.map { LaunchEntry(it) },
         )
 
     @Test

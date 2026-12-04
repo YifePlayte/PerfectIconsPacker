@@ -146,7 +146,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 showLogSheet = true,
             )
             val launcherApps = withContext(Dispatchers.IO) {
-                InstalledApps(getApplication()).load()
+                InstalledApps(getApplication()).loadLauncherEntries()
             }
             val previewPriority = PreviewPriority.order(launcherApps)
             val request = BuildRequest(
