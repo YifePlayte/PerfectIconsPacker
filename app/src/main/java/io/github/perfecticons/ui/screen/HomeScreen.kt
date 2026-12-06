@@ -1,5 +1,7 @@
 package io.github.perfecticons.ui.screen
 
+import android.content.Context
+import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -24,6 +26,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.perfecticons.R
@@ -268,11 +271,16 @@ fun HomeScreen(
                             modifier = Modifier.weight(1f),
                         )
                         ActionButton(
-                            text = stringResource(R.string.home_result_log),
-                            onClick = viewModel::showBuildLog,
+                            text = stringResource(R.string.home_result_open),
+                            onClick = { openArtifact(context, result.output) },
                             modifier = Modifier.weight(1f),
                         )
                     }
+                    ActionButton(
+                        text = stringResource(R.string.home_result_log),
+                        onClick = viewModel::showBuildLog,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                     AnimatedVisibility(
                         visible = result.target == BuildTarget.Module,
                         enter = fadeIn() + expandVertically(),
@@ -344,6 +352,21 @@ fun HomeScreen(
             }
         }
     }
+}
+
+/**
+ * 用其它应用打开构建产物。产物位于私有目录，先经 FileProvider 换成可授权的
+ * content URI；MTZ 本质是 zip，统一用 zip 类型，主题安装器与压缩包管理器都能
+ * 出现在打开方式列表里。
+ */
+private fun openArtifact(context: Context, output: File) {
+    val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", output)
+    val view = Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(uri, "application/zip")
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    val chooser = Intent.createChooser(view, context.getString(R.string.home_result_open))
+    runCatching { context.startActivity(chooser) }
 }
 
 @Composable

@@ -16,6 +16,7 @@
     <string name="home_build_disabled_hint">同步图标资源后即可构建。</string>
     <string name="home_section_root">Root</string>
     <string name="home_result_save">保存到…</string>
+    <string name="home_result_open">打开</string>
     <string name="home_result_install">安装模块</string>
     <string name="home_reboot">重启设备</string>
     <string name="home_root_detecting">正在检测 root…</string>
