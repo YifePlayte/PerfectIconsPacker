@@ -28,6 +28,7 @@ import io.github.perfecticons.ui.component.SectionCard
 import io.github.perfecticons.ui.viewmodel.SettingsViewModel
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextField
+import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.OverlayDropdownPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -36,6 +37,7 @@ fun SettingsScreen(
     padding: PaddingValues,
     themeMode: ThemeMode,
     onThemeModeChange: (ThemeMode) -> Unit,
+    onOpenAbout: () -> Unit,
     viewModel: SettingsViewModel = viewModel(),
 ) {
     PageScaffold(
@@ -73,6 +75,19 @@ fun SettingsScreen(
                 contentSpacing = 8.dp,
             ) {
                 ProxyForm(viewModel)
+            }
+        }
+        item {
+            SectionCard(
+                modifier = Modifier.animateItem(),
+                title = stringResource(R.string.settings_section_other),
+                padded = false,
+            ) {
+                ArrowPreference(
+                    title = stringResource(R.string.settings_about),
+                    summary = stringResource(R.string.settings_about_summary),
+                    onClick = onOpenAbout,
+                )
             }
         }
     }

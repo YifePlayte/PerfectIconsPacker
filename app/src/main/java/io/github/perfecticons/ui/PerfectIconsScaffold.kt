@@ -21,6 +21,7 @@ import io.github.perfecticons.ui.component.BlurredBar
 import io.github.perfecticons.ui.component.LogSheet
 import io.github.perfecticons.ui.component.rememberBlurBackdrop
 import io.github.perfecticons.ui.navigation.Route
+import io.github.perfecticons.ui.screen.AboutScreen
 import io.github.perfecticons.ui.screen.CustomScreen
 import io.github.perfecticons.ui.screen.HomeScreen
 import io.github.perfecticons.ui.screen.ResourcesScreen
@@ -177,10 +178,22 @@ fun PerfectIconsScaffold(
                                 padding = padding,
                                 themeMode = themeMode,
                                 onThemeModeChange = onThemeModeChange,
+                                onOpenAbout = {
+                                    backStack.add(Route.About(token = nextToken()))
+                                },
                                 viewModel = settingsViewModel,
                             )
                         }
                     }
+                }
+                entry<Route.About>(
+                    transition = NavTransitions.MiuixDefault,
+                    swipeDismiss = NavSwipeDirection.LeftToRight,
+                ) {
+                    AboutScreen(
+                        padding = padding,
+                        onBack = { backStack.removeLastOrNull() },
+                    )
                 }
                 entry<Route.CustomStaticAdd>(
                     transition = NavTransitions.MiuixDefault,

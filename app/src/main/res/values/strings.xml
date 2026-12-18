@@ -166,4 +166,26 @@
     <string name="settings_proxy_port">端口</string>
     <string name="settings_proxy_save">保存代理</string>
     <string name="settings_proxy_clear">清除代理</string>
+    <string name="settings_section_other">其他</string>
+    <string name="settings_about">关于</string>
+    <string name="settings_about_summary">版本信息、贡献者与开源许可</string>
+
+    <string name="about_title">关于</string>
+    <string name="about_app_name">PerfectIconPacker</string>
+    <string name="about_version">v%1$s (%2$d)</string>
+    <string name="about_source">查看源码</string>
+    <string name="about_icon_repo">图标资源仓库</string>
+    <string name="about_license">开源许可</string>
+    <string name="about_qq_group">QQ 群</string>
+    <string name="about_qq_group_value">561180493</string>
+    <string name="about_telegram_channel">Telegram 频道</string>
+    <string name="about_telegram_channel_value">@miuiicons</string>
+    <string name="about_telegram_group">Telegram 群组</string>
+    <string name="about_telegram_group_value">@miui_icons_dev</string>
+    <string name="about_team">完美图标计划开发团队</string>
+    <string name="about_team_members">@PedroZ @ZQDesigned @Yife_Playte @YuKongA</string>
+    <string name="about_makers">图标绘制与主题适配</string>
+    <string name="about_makers_members">@PedroZ @Yife_Playte @潮留美海かり @YuKongA @HeMing505 @FEC_Sky @huoyiming @艾欧利娅 @Mastiff_Li @Eirperuier @扫地的喵 @叡煜 @兰博教育 @与病共存 @三滴 @Shahzaib_Ahmed 等</string>
+    <string name="about_supporters">主题授权与技术支持</string>
+    <string name="about_supporters_members">@江户川Conan @JellyBeans @栗子汤圆Ria\n@相见即是缘 @薛定谔の鼠 等</string>
 </resources>
